@@ -7,12 +7,14 @@ const im=(n,c='',a='')=>`<img class="${c}" src="img/${n}.webp" alt="${a}" dragga
 const dayN=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5), today=()=>dayN();
 const dstr=n=>{const d=new Date(n*864e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
 let D,K;
-const fresh=()=>({v:2,kids:[],cur:0,set:{bgm:1,sfx:1,tts:1,newN:5,cap:30},rewards:[{t:'아이스크림 먹기',c:1500},{t:'주말에 보드게임 한 판',c:3000}]});
-function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.kids)D=fresh();D.set={...fresh().set,...D.set};K=D.kids[D.cur]||D.kids[0]}
+const fresh=()=>({v:2,kids:[],cur:0,set:{bgm:1,sfx:1,tts:1,newN:5,cap:30,auto:1},rewards:[{t:'아이스크림 먹기',c:1500},{t:'주말에 보드게임 한 판',c:3000}]});
+function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.kids)D=fresh();D.set={...fresh().set,...D.set};D.kids.forEach(k=>{if(!k.ko){k.ko=newKo(Math.max(1,Math.min(6,+((k.m&&k.m.t)||'1')[0])));(k.deco||[]).forEach(d=>{if(d.x<30&&d.y>54&&d.y<80)d.x+=24})}});K=D.kids[D.cur]||D.kids[0]}
 let saveT;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const newKid=(name,av,term,ge,hj)=>({id:Date.now()+''+R(0,999),name,av,fr:{[av]:{lv:1,xp:0}},coins:100,gems:3,xp:0,m:{t:term,u:{}},en:{lv:ge,it:{}},hj:{lv:hj,it:{}},days:{},deco:[],cl:{},best:0,cp:[]});
-const day=(n=today())=>K.days[n]||(K.days[n]={q:0,ok:0,combo:0,sv:0,nw:0,m:0,en:0,hj:0,rd:0,t:0});
-const streak=()=>{let n=today(),c=0;if(!K.days[n]||!K.days[n].q)n--;while(K.days[n]&&K.days[n].q){c++;n--}return c};
+const newKo=l=>({lv:l,it:{},done:{},ty:{},dt:[],sn:[],th:[]});
+const newKid=(name,av,term,ge,hj)=>({id:Date.now()+''+R(0,999),name,av,fr:{[av]:{lv:1,xp:0}},coins:100,gems:3,xp:0,m:{t:term,u:{}},en:{lv:ge,it:{}},hj:{lv:hj,it:{}},ko:newKo(1),days:{},deco:[],cl:{},best:0,cp:[]});
+const day=(n=today())=>K.days[n]||(K.days[n]={q:0,ok:0,combo:0,sv:0,nw:0,m:0,en:0,hj:0,ko:0,rd:0,t:0});
+/* 연속 기록: 일주일에 하루는 쉬어도 이어진다 */
+const streak=()=>{let n=today(),c=0,gap=9;const on_=x=>K.days[x]&&K.days[x].q;if(!on_(n))n--;while(on_(n)||gap>=6&&on_(n-1)){if(on_(n)){c++;gap++}else gap=0;n--}return c};
 const lvOf=x=>{let l=1,need=100;while(x>=need){x-=need;l++;need=Math.round(100+l*40)}return{l,x,need}};
 /* ---------- 소리 ---------- */
 let AC,mas,mus,sfxG;
@@ -29,9 +31,9 @@ const sfx=n=>{if(D.set.sfx&&AC)try{SF[n](AC.currentTime+.01)}catch(e){}};
 /* 직접 만든 배경음악 — 과목마다 장르가 다르다.
    마을: 마림바 동요풍 / 수학: 초침과 전자음 아르페지오 / 영어: 뉴욕 스윙 재즈 / 한자: 가야금·대금·장구 굿거리 */
 let song='',step=0,nextT=0,mtm,mel=[];
-const SONG={home:{sp:()=>60/92/2,n:8},math:{sp:()=>60/116/4,n:16},en:{sp:()=>60/138/3,n:12},hj:{sp:()=>60/63/3,n:12}};
+const SONG={home:{sp:()=>60/92/2,n:8},math:{sp:()=>60/116/4,n:16},en:{sp:()=>60/138/3,n:12},hj:{sp:()=>60/63/3,n:12},ko:{sp:()=>60/112/4,n:16}};
 const walk=(len,top,st,p)=>{let c=st;return rng(0,len-1).map(i=>{c=Math.max(0,Math.min(top,c+P([-2,-1,-1,1,1,2,0])));return Math.random()<p(i)?c:-1})};
-function compose(n){const S=SONG[n].n;const pr={home:i=>i%2?.35:.72,math:i=>[0,3,6,8,11,14].includes(i%16)?.62:.06,en:i=>[0,2,3,5,6,8,9,11].includes(i%12)?(i%3?.42:.55):0,hj:i=>[0,3,5,6,9,11].includes(i%12)?.72:.07}[n];const A=walk(S*2,n==='hj'?6:7,3,pr),B=walk(S*2,n==='hj'?6:7,4,pr);return[...A,...A.slice(0,S),...walk(S,6,3,pr),...B,...A]}
+function compose(n){const S=SONG[n].n;const pr={home:i=>i%2?.35:.72,math:i=>[0,3,6,8,11,14].includes(i%16)?.62:.06,en:i=>[0,2,3,5,6,8,9,11].includes(i%12)?(i%3?.42:.55):0,hj:i=>[0,3,5,6,9,11].includes(i%12)?.72:.07,ko:i=>[0,3,4,6,10,12,14].includes(i%16)?.55:.03}[n];const A=walk(S*2,n==='hj'?6:7,3,pr),B=walk(S*2,n==='hj'?6:7,4,pr);return[...A,...A.slice(0,S),...walk(S,6,3,pr),...B,...A]}
 function bgm(n){if(song!==n){song=n;step=0;mel=compose(n);if(AC){const g=mus.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(.0001,AC.currentTime);g.linearRampToValueAtTime(.16,AC.currentTime+1);nextT=Math.max(nextT,AC.currentTime+.25)}}if(!mtm)mtm=setInterval(tick,90)}
 const mt=(n,t,d,o)=>tone(n,t,d,{m:1,...o}),hat=(t,v=.05,f=8000,d=.04)=>noise(t,d,v,f,mus),kick=(t,v=.5)=>mt(40,t,.18,{v,to:26});
 const RHO=[[1,1],[2,.35],[3,.12],[7,.05]],SAX=[[1,1],[2,.55],[3,.4],[4,.2],[5,.1]],GAY=[[1,1],[2,.5],[3,.28],[4,.14],[5,.07]];
@@ -39,7 +41,9 @@ const PLAYER={
  home(b,bar,t,m){const c=[[60,64,67],[57,60,64],[65,69,72],[67,71,74]][bar%4];if(b===0)mt(c[0]-24,t,1.2,{v:.5,w:'triangle'});if(b===4)mt(c[0]-17,t,.8,{v:.32,w:'triangle'});if(b===2||b===6)c.forEach(n=>mt(n,t,.22,{v:.13,h:MAR}));if(m>=0)mt([72,74,76,79,81,84,86,88][m],t,.45,{h:MAR,v:.3});if(b%2)hat(t);if(b===4)noise(t,.09,.09,2200,mus)},
  math(b,bar,t,m,fv){const c=[[60,64,67,71],[57,60,64,67],[65,69,72,76],[62,65,69,72],[64,67,71,74],[57,60,64,67],[65,69,72,76],[67,71,74,77]][bar%8];const ar=[0,2,1,3,2,1,3,2,0,3,1,2,3,1,2,3];mt(c[ar[b]]+(b%8>5?12:0),t,.16,{v:b%4?.12:.17,w:'square',a:.003});if(b%4===0)noise(t,.03,b%8?.2:.28,b%8?2600:3400,mus);if(b===0||b===6||b===10)mt(c[0]-24,t,.34,{v:.55,w:'triangle'});if(b%8===0)kick(t,.5);if(b===4||b===12)noise(t,.1,fv?.28:.13,1800,mus);if(b===0)c.forEach(n=>mt(n,t,2,{v:.055,a:.35,w:'sawtooth'}));if(m>=0&&bar%16>3)mt([72,74,76,79,81,83,84,88][m],t,.7,{h:BELL,v:.2})},
  en(b,bar,t,m,fv){const c=[[50,53,57,60],[55,59,62,65],[48,52,55,59],[57,61,64,67],[50,53,57,60],[55,59,62,65],[52,55,59,62],[57,61,64,67]][bar%8],nx=[55,48,57,50,55,52,57,50][bar%8],bt=b/3;if(b%3===0){mt([c[0],c[1],c[2],nx+(bt%2?1:-1)][bt]-12,t,.4,{v:.62,h:[[1,1],[2,.35]],a:.008});hat(t,bt%2?.11:.07,9500,.12)}if(b===5||b===11)hat(t,.07,9500,.08);if(bt===1||bt===3)noise(t,.05,.1,6000,mus);const cp=[[2,8],[5],[0,8],[5,11]][bar%4];if(cp.includes(b))c.slice(1).forEach(n=>mt(n+12,t,.32,{v:.1,h:RHO}));if(fv&&b===6)noise(t,.09,.2,2000,mus);if(m>=0){const sc=[69,71,72,74,76,77,79,81];mt(sc[m]+(bar%16>11?0:0),t,b%3?.2:.42,{v:.13,h:SAX,a:.025,bd:Math.random()<.3?-1:0,vib:1})}},
- hj(b,bar,t,m,fv){if(b===0){mt(38,t,.5,{v:.75,to:33});noise(t,.05,.3,1500,mus)}if(b===3||fv&&b===4)noise(t,.035,.18,2300,mus);if(b===5)noise(t,.035,.13,2300,mus);if(b===6)mt(40,t,.42,{v:.55,to:35});if(b===9||b===11)noise(t,.04,.2,2100,mus);const sc=[57,60,62,64,67,69,72,74];if(b===0&&bar%2===0)[45,52].forEach((n,i)=>mt(n,t+i*.05,2.2,{v:.28,h:GAY}));if(m>=0){mt(sc[m]+(bar%8>5?12:0),t,1.5,{v:.34,h:GAY,bd:P([0,0,-2,2]),vib:b%3===0?1:0});if(Math.random()<.14)mt(sc[Math.max(0,m-1)],t-.07>AC.currentTime?t-.07:t,.12,{v:.2,h:GAY})}if(bar%4===2&&b===0){const n=P([69,72,74]);mt(n,t,3.4,{v:.13,a:.5,h:[[1,1],[2,.18],[3,.06]],vib:2,bd:-1});noise(t,2.6,.018,2400,mus)}}};
+ hj(b,bar,t,m,fv){if(b===0){mt(38,t,.5,{v:.75,to:33});noise(t,.05,.3,1500,mus)}if(b===3||fv&&b===4)noise(t,.035,.18,2300,mus);if(b===5)noise(t,.035,.13,2300,mus);if(b===6)mt(40,t,.42,{v:.55,to:35});if(b===9||b===11)noise(t,.04,.2,2100,mus);const sc=[57,60,62,64,67,69,72,74];if(b===0&&bar%2===0)[45,52].forEach((n,i)=>mt(n,t+i*.05,2.2,{v:.28,h:GAY}));if(m>=0){mt(sc[m]+(bar%8>5?12:0),t,1.5,{v:.34,h:GAY,bd:P([0,0,-2,2]),vib:b%3===0?1:0});if(Math.random()<.14)mt(sc[Math.max(0,m-1)],t-.07>AC.currentTime?t-.07:t,.12,{v:.2,h:GAY})}if(bar%4===2&&b===0){const n=P([69,72,74]);mt(n,t,3.4,{v:.13,a:.5,h:[[1,1],[2,.18],[3,.06]],vib:2,bd:-1});noise(t,2.6,.018,2400,mus)}},
+ /* 어린이 방송국: 휘파람이 나오는 아침 라디오 보사노바 */
+ ko(b,bar,t,m,fv){const c=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[55,59,62,65],[53,57,60,64],[52,56,59,62],[57,60,64,67],[55,58,62,65]][bar%8];if([0,3,6,10,13].includes(b))c.forEach((n,i)=>mt(n+12,t+i*.006,.3,{v:.095,h:[[1,1],[2,.3],[3,.12]]}));if(b===0||b===8)mt(c[0]-12,t,.42,{v:.55,w:'triangle'});if(b===6||b===14)mt(c[0]-5,t,.2,{v:.36,w:'triangle'});if(b%2===0)hat(t,b%4?.05:.085,6500,.05);if(b===4||b===12)noise(t,.03,fv?.3:.16,1500,mus);if(m>=0&&bar%16>1)mt([77,79,81,84,86,88,89,91][m],t,.42,{v:.17,h:[[1,1],[2,.06]],a:.03,bd:Math.random()<.4?-1:0,vib:1.2})}};
 function tick(){if(!AC||AC.state!=='running'||!song||document.hidden)return;if(!D.set.bgm){nextT=AC.currentTime+.1;return}if(nextT<AC.currentTime)nextT=AC.currentTime+.05;const S=SONG[song],fv=play&&play.fever;while(nextT<AC.currentTime+.35){const bar=Math.floor(step/S.n);if(step&&step%(S.n*16)===0)mel=compose(song);PLAYER[song](step%S.n,bar,nextT,mel[step%mel.length],fv);step++;nextT+=S.sp()*(fv?.86:1)}}
 document.addEventListener('visibilitychange',()=>{if(AC){document.hidden?AC.suspend():AC.resume()}if(document.hidden&&window.speechSynthesis)speechSynthesis.cancel()});
 /* ---------- 읽어 주기 ---------- */
