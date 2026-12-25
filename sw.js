@@ -1,5 +1,5 @@
 /* 새 버전은 인터넷에서 먼저 받고, 인터넷이 없으면 저장해 둔 것으로 연다 */
-const NAME = 'maeul-study-v2';
+const NAME = 'maeul-study-v3';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('maeul-study-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
