@@ -20,7 +20,7 @@
 오늘의 추천 과목, 단원 개념 카드, 틀리면 쉬운 문제로 되짚기, 찍기 방지, 승급 시험, 단계 찾기, 하루 쉬어도 이어지는 연속 기록.
 
 ## 구조
-빌드 도구 없이 정적 파일만으로 동작합니다. `js/math1.js`·`math2.js`(수학 생성기), `words.js`·`en2.js`(영어), `ko.js`(국어), `concept.js`(개념 카드), `hanja.js`·`strokes.js`(한자), `core.js`(저장·소리·음악), `quiz.js`(문제 화면), `kr.js`(국어·승급·단계 찾기), `app.js`(화면과 진행). 새로 배포할 때 `sw.js`의 `V`를 바꾸세요. 학습 기록은 기기 안(localStorage)에만 저장됩니다.
+빌드 도구 없이 정적 파일만으로 동작합니다. `js/math1.js`·`math2.js`(수학 생성기), `words.js`·`en2.js`(영어), `ko.js`(국어), `concept.js`(개념 카드), `hanja.js`·`strokes.js`(한자), `core.js`(저장·소리·음악), `quiz.js`(문제 화면), `kr.js`(국어·승급·단계 찾기), `app.js`(화면과 진행). 새로 배포할 때 `sw.js`의 `V`와 `index.html`의 `VER`를 같은 값으로 바꾸세요. 학습 기록은 기기 안(localStorage)에만 저장됩니다.
 
 ## 자료 출처
 - 글꼴: Jua, Song Myung, Do Hyeon, Fredoka, Pretendard (모두 SIL OFL 1.1)
