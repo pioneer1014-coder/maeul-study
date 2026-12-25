@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "우리 마을 공부방",
+  "short_name": "마을 공부방",
+  "description": "수학과 영어를 매일 조금씩 공부하고, 모은 코인으로 마을을 꾸며요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#58B9EE",
+  "theme_color": "#58B9EE",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
