@@ -181,3 +181,10 @@ body:not(.pt) .en.play>.bgf{inset:auto;right:0;top:-6vh;width:max(110vw,171vh);h
 .kbody.two{align-items:stretch;align-content:stretch}.ktx{height:100%;max-height:100%;overflow:hidden!important}canvas.cp{border:0}
 
 body:not(.pt) .scene{width:max(100vw,140vh)}body:not(.pt) .world{background:linear-gradient(#5cb5fc 20%,#a9d873 60%)}
+
+/* 본문 볼펜 */
+.ktx .rtx{position:relative}.ink{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible}.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}.ink .kr{stroke:#e8392b;stroke-width:.32rem}.ink .kb{stroke:#2466d8;stroke-width:.32rem}.ink .kh{stroke:#ffd21f;stroke-width:2.2rem;opacity:.45}
+.penon .ink{pointer-events:auto;touch-action:none;cursor:crosshair}.penon .rtx{box-shadow:inset 0 0 0 .3rem #ffb4a6;border-radius:1rem;touch-action:none}.ktx .rtool{gap:.8rem;align-items:center}.pnt{display:none;gap:.7rem;align-items:center}.penon .pnt{display:flex}.penon .rt:not(.pn){display:none}.ko .rt.pn.on{background:#12a39a;color:#fff;box-shadow:0 .4rem 0 #0a6d67}.ktx .rt{padding:.4rem 1.2rem;font-size:1.85rem}
+.ptl{width:4.8rem;height:4.8rem;border-radius:50%;background:#fff;font-size:2.2rem;display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 0 0 .25rem #cfe6e4,0 .3rem 0 #a9d2ce}.ptl i{width:2.6rem;height:2.6rem;border-radius:50%}.ptl.on{box-shadow:inset 0 0 0 .4rem #17324a,0 .3rem 0 #17324a;transform:scale(1.08)}.ptl:disabled{opacity:.35}.ptl.ud{display:none}.scr .ptl.ud{display:grid}
+.rtool .rt.sl{min-width:0;height:auto;min-height:5rem;font-size:1.85rem;border:0;padding:.4rem 1.2rem}
+.wbt small{font-size:1.75rem;line-height:1.45}.penon .rt.pn b{display:none}.penon .rt.pn{min-width:4.8rem}.penon .rtool{flex-wrap:nowrap}.penon .pnt{gap:.55rem}
